@@ -384,7 +384,8 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, pipe_x, gap_y, width, center_distance};
+  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, pipe_x[2], gap_y[2], width, center_distance};
+
 
 
 
