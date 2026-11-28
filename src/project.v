@@ -7,7 +7,7 @@
 
 
 
-module tt_um_vga_example( // beginnning of module
+module tt_um_vga_flappy_bird( // beginnning of module
   input wire       clk, // the system clock to regulate everything
   input wire       rst_n, // reset button
   input  wire [7:0] ui_in,    // Dedicated inputs
@@ -62,11 +62,11 @@ module tt_um_vga_example( // beginnning of module
   reg [6:0] dead = 7'b0;
 
 
-  wire [0:0] hit = draw_bird && (draw_cylinder || draw_grass);
-  wire [0:0] auto = (dead == 7'd60);
+  wire [0:0] hit = draw_bird && (draw_cylinder || draw_grass); // to detect collisions
+  wire [0:0] auto = (dead == 7'd60); // to auto-reset
 
 
-  always @(posedge clk) begin 
+  always @(posedge clk) begin // the section afte the game is over
     if (!rst_n || auto) begin
       over <= 1'b0;
       dead <= 7'd0;
@@ -102,7 +102,7 @@ module tt_um_vga_example( // beginnning of module
 
 
   
-  assign draw_bird = bird_body || bird_beak;
+  assign draw_bird = bird_body || bird_beak; // or gate to signal when bird's body/beak is being drawn
 
 
   always @(posedge clk) begin
@@ -139,7 +139,7 @@ module tt_um_vga_example( // beginnning of module
   reg [9:0] gap_y [0:number_cylinders - 1];
   reg [13:0] moved = 14'd0; // to keep track of how much the pipes have moved
 
-  always @(posedge clk) begin
+  always @(posedge clk) begin // to see how much of the screen has moved to control the easter egg's pipes, stops once 9500px is reached
     if (!rst_n || auto) begin
       moved <= 14'd0;
     end else if (tick && !over && moved < 14'd9500) begin
@@ -152,7 +152,7 @@ module tt_um_vga_example( // beginnning of module
   reg [8:0] morse_y;
   wire [0:0] morse_done = (moved > 14'd8410);
 
-  always @(*) begin
+  always @(*) begin // to draw the pipes as needed
     in_pipe = 1'b0;
     morse_y = 9'd200;
 
@@ -228,9 +228,7 @@ module tt_um_vga_example( // beginnning of module
   end
 
 
-
-
-  integer i;
+  reg signed [31:0] i; // to loop in cylinder placements
   
   localparam [9:0] pipe_w = 10'd50;
   localparam [9:0] gap_h  = 10'd120;
@@ -250,10 +248,10 @@ module tt_um_vga_example( // beginnning of module
   assign draw_cylinder = morse_done ? (pipe0 || pipe1) : draw_morse; // makes a physical connection between pipe0 and pipe1 to give draw_cylinder
 
 
-  reg [7:0] random = 8'b0110_1001;
+  reg [7:0] random = 8'b0110_1001; // seed for lfsr
 
 
-  always @(posedge clk) begin
+  always @(posedge clk) begin // choosing next bit
     if (!rst_n) begin
       random <= 8'b0110_1001;
     end else begin
@@ -269,7 +267,7 @@ module tt_um_vga_example( // beginnning of module
   reg [9:0] last_gap_y = 10'd200;
 
 
-  always @(posedge clk) begin
+  always @(posedge clk) begin // displaying the pipes
     if (!rst_n || auto || !morse_done) begin
       pipe_x[0] <= 10'd640;
       gap_y[0] <= 10'd200;
@@ -326,7 +324,7 @@ module tt_um_vga_example( // beginnning of module
   reg [0:0] slow  = 1'b0;
 
 
-  always @(posedge clk) begin
+  always @(posedge clk) begin // background buildings
     if (!rst_n) begin
       city_x <= 8'b0;
       slow <= 1'b0;
@@ -350,14 +348,14 @@ module tt_um_vga_example( // beginnning of module
 
   wire draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
 
-
-assign R = video_active ? 
-             (bird_eye      ? 2'b00 : 
-              bird_beak     ? 2'b11 : 
-              draw_bird     ? 2'b11 : 
-              draw_grass    ? 2'b11 :
-              draw_cylinder ? 2'b00 :
-              draw_buildings ? 2'b10 : 2'b00) : 2'b00;
+  // assigning colors
+  assign R = video_active ? 
+              (bird_eye      ? 2'b00 : 
+                bird_beak     ? 2'b11 : 
+                draw_bird     ? 2'b11 : 
+                draw_grass    ? 2'b11 :
+                draw_cylinder ? 2'b00 :
+                draw_buildings ? 2'b10 : 2'b00) : 2'b00;
 
 
 
@@ -385,8 +383,8 @@ assign R = video_active ?
 
 
 
-
-  hvsync_generator hvsync_gen(
+ 
+  hvsync_generator hvsync_gen( // instantiates horizontal and vertical generator and connects it's ports to the wires used in my program
   .clk(clk),
   .reset(~rst_n),
   .hsync(hsync),
@@ -395,7 +393,7 @@ assign R = video_active ?
   .hpos(pixel_x),
   .vpos(pixel_y)
   );
-  assign uio_out = 8'd0;
+  assign uio_out = 8'd0; // all io pins are input to prevent short circuits
   assign uio_oe  = 8'd0;
 
 
