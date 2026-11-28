@@ -29,9 +29,9 @@ module tt_um_vga_flappy_bird( // beginnning of module
   wire [9:0] pixel_y; // has 480 + 45 rows = 525, hence 2^10 is necessary here too
 
 
-  wire hsync; // horizontal sync- to tell the monitor that the current row of pixels has finished, and need to go to the next row
-  wire vsync; // vertical sync- to tell the monitor that the bottom-right of the monitor has been reached, and we need to draw again (at 60Hz, in my code)
-  wire video_active; // to tell the monitor when hsync is telling you to go to the next line to stop drawing
+  wire [0:0] hsync; // horizontal sync- to tell the monitor that the current row of pixels has finished, and need to go to the next row
+  wire [0:0] vsync; // vertical sync- to tell the monitor that the bottom-right of the monitor has been reached, and we need to draw again (at 60Hz, in my code)
+  wire [0:0] video_active; // to tell the monitor when hsync is telling you to go to the next line to stop drawing
 
 
   wire [1:0] R; // 2 wires to represent red, green, blue
@@ -39,10 +39,10 @@ module tt_um_vga_flappy_bird( // beginnning of module
   wire [1:0] B;
 
 
-  wire draw_grass; // to declare all wires being used
-  wire draw_bird;
-  wire draw_cylinder;
-  wire tick = (pixel_x == 10'd0) && (pixel_y == 10'd480); // a wire called tick to see when (0, 480) is hit to signal 1 cycle since the system clock is too fast
+  wire [0:0] draw_grass; // to declare all wires being used
+  wire [0:0] draw_bird;
+  wire [0:0] draw_cylinder;
+  wire [0:0] tick = (pixel_x == 10'd0) && (pixel_y == 10'd480); // a wire called tick to see when (0, 480) is hit to signal 1 cycle since the system clock is too fast
 
 
   reg [0:0] over = 1'b0;
@@ -50,7 +50,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
   wire [0:0] hit = draw_bird && (draw_cylinder || draw_grass); // to detect collisions
-  wire [0:0] auto = (dead == 7'd60); // to auto-reset
+  wire [0:0] auto = (dead == 7'd90); // to auto-reset
 
 
   always @(posedge clk) begin // the section afte the game is over
@@ -67,7 +67,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
     end
   end
   
-  reg prev = 1'b0; // to store the value of the previous ui_in[0] state as a flip-flop
+  reg [0:0] prev = 1'b0; // to store the value of the previous ui_in[0] state as a flip-flop
   reg [9:0] bird_x = 10'd160; //initial position (x-value) of bird when starting out
   reg [9:0] bird_y = 10'd240; // initial position (y value) of the bird when starting out
   localparam [9:0] size = 10'd40; // hard-codes a number called 40 called size etched into the silicon
@@ -92,19 +92,19 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
   always @(posedge clk) begin
     if (!rst_n || auto) begin // when boots up/reset button is pressed, rst is 0. so we need not 0 = not rst_n
+      bird_x <= 10'd160;
       bird_y <= 10'd240;
       prev <= 1'b0;
     end else if (tick && !over) begin // the normal system clock would be too fast. hence, we havego to the next tick when one frame has finished being drawn
       prev <= ui_in[0];  
-      if (ui_in[0] != prev) begin
-        // Jump up when button is pressed
+      if (ui_in[0] != prev) begin // jump up when button is pressed
         if (bird_y > 10'd50) begin
-          bird_y <= bird_y - 10'd30;
+          bird_y <= bird_y - 10'd25;
         end
       end else begin // fall if button isn't pressed (both can't happen at the same time)
         bird_x <= bird_x + 10'd0; // no lateral movement
         if (bird_y < 10'd390) begin
-          bird_y <= bird_y + 10'd4; // gravity
+          bird_y <= bird_y + 10'd1; // gravity
 
 
         end
@@ -128,7 +128,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
     if (!rst_n || auto) begin
       moved <= 14'd0;
     end else if (tick && !over && moved < 14'd9500) begin
-      moved <= moved + 14'd15;
+      moved <= moved + 14'd2;
     end
   end
   
@@ -271,10 +271,10 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
     end else if (tick && !over) begin
       for (i = 0; i < number_cylinders; i  = i + 1) begin
-        if (pipe_x[i] <= 10'd15) begin
+        if (pipe_x[i] <= 10'd2) begin
           pipe_x[i] <= 10'd700;
 
-
+          
           if (go_up) begin
             if (last_gap_y > 10'd50 + delta) begin
               gap_y[i]   <= last_gap_y - delta;
@@ -295,7 +295,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
         end else begin
-          pipe_x[i] <= pipe_x[i] - 10'd15;
+          pipe_x[i] <= pipe_x[i] - 10'd2;
           end
       end
     end
@@ -324,13 +324,13 @@ module tt_um_vga_flappy_bird( // beginnning of module
   wire [7:0] bldg_x = pixel_x[7:0] + city_x;
 
 
-  wire bldg1 = (bldg_x >= 8'd10  && bldg_x < 8'd55)  && (pixel_y >= 10'd310); 
-  wire bldg2 = (bldg_x >= 8'd65  && bldg_x < 8'd115) && (pixel_y >= 10'd350); 
-  wire bldg3 = (bldg_x >= 8'd130 && bldg_x < 8'd170) && (pixel_y >= 10'd290); 
-  wire bldg4 = (bldg_x >= 8'd185 && bldg_x < 8'd240) && (pixel_y >= 10'd340); 
+  wire [0:0] bldg1 = (bldg_x >= 8'd10  && bldg_x < 8'd55)  && (pixel_y >= 10'd310); 
+  wire [0:0] bldg2 = (bldg_x >= 8'd65  && bldg_x < 8'd115) && (pixel_y >= 10'd350); 
+  wire [0:0] bldg3 = (bldg_x >= 8'd130 && bldg_x < 8'd170) && (pixel_y >= 10'd290); 
+  wire [0:0] bldg4 = (bldg_x >= 8'd185 && bldg_x < 8'd240) && (pixel_y >= 10'd340); 
 
 
-  wire draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
+  wire [0:0] draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
 
   // assigning colors
   assign R = video_active ? 
