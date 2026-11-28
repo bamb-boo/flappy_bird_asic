@@ -96,9 +96,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
   
   wire [0:0] bird_body = in_bird_box && (relative_x >= 10 && relative_x <= 32) && (relative_y >= 10 && relative_y <= 30);
   wire [0:0] bird_beak = in_bird_box && (relative_x >= 32 && relative_x < size) && (relative_y >= 18 && relative_y <= 24);
-    wire [0:0] bird_eye = in_bird_box &&
-                        (relative_x >= 6'd24 && relative_x <= 6'd27) &&
-                        (relative_y >= 6'd14 && relative_y <= 6'd17);
+  wire [0:0] bird_eye = in_bird_box && (relative_x >= 10'd24 && relative_x <= 10'd27) && (relative_y >= 10'd14 && relative_y <= 10'd17);
 
 
   
