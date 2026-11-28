@@ -25,16 +25,6 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  wire [5:0] sky; // 6 bits (binary) wire 
-  wire [5:0] mountains;
-  wire [5:0] clouds;
-  wire [5:0] grass;
-  wire [5:0] bird; 
-  wire [5:0] cylinder;
-
-
-
-
   wire [9:0] pixel_x; // a set of 10 wires to tell the monitor which column it is in (2^9 - 1 = 511. a vga screen has 800 columns, so we need 2^10 to represent this)
   wire [9:0] pixel_y; // has 480 + 45 rows = 525, hence 2^10 is necessary here too
 
@@ -49,10 +39,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
   wire [1:0] B;
 
 
-  wire draw_sky; // to declare all wires being used
-  wire draw_mountains;
-  wire draw_clouds;
-  wire draw_grass;
+  wire draw_grass; // to declare all wires being used
   wire draw_bird;
   wire draw_cylinder;
   wire tick = (pixel_x == 10'd0) && (pixel_y == 10'd480); // a wire called tick to see when (0, 480) is hit to signal 1 cycle since the system clock is too fast
@@ -397,9 +384,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, sky, mountains, clouds, grass, bird, cylinder, draw_sky, draw_mountains, draw_clouds, pipe_x[2], gap_y[2], width, center_distance};
-
-
+  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, pipe_x, gap_y, width, center_distance};
 
 
 
