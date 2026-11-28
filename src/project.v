@@ -273,7 +273,6 @@ module tt_um_vga_flappy_bird( // beginnning of module
       for (i = 0; i < number_cylinders; i  = i + 1) begin
         if (pipe_x[i] <= 10'd15) begin
           pipe_x[i] <= 10'd700;
-          gap_y[i] <= 10'd180 + (i[9:0] * 10'd40);
 
 
           if (go_up) begin
