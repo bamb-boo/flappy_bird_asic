@@ -9,12 +9,14 @@ You can also include images in this folder and reference them in the markdown. E
 
 ## How it works
 
-Explain how your project works
+It's a simple flappy bird game, where pressing a button makes the bird fly, and you need to pass as many pipes as possible!
 
 ## How to test
 
-Explain how to use your project
+Connect a tinyvga pmod to the output pins and a button to ui_in. Provide a 25.175MHz clock and switch "rst_n" from low to high.
 
 ## External hardware
 
-List external hardware used in your project (e.g. PMOD, LED display, etc), if any
+Tinyvga pmod, 1 button
+
+
