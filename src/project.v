@@ -86,8 +86,8 @@ module tt_um_vga_flappy_bird( // beginnning of module
   localparam [9:0] size = 10'd40; // hard-codes a number called 40 called size etched into the silicon
 
 
-  wire [5:0] relative_x = pixel_x - bird_x; // assigns the value pixel_x - bird_x to relative_x (how far we are to draw bird's features like eyes and nose)
-  wire [5:0] relative_y = pixel_y - bird_y; // to draw the bird's features no matter where the bird is
+  wire [9:0] relative_x = pixel_x - bird_x; // assigns the value pixel_x - bird_x to relative_x (how far we are to draw bird's features like eyes and nose)
+  wire [9:0] relative_y = pixel_y - bird_y; // to draw the bird's features no matter where the bird is
 
 
   wire [0:0] in_bird_box = (pixel_x >= bird_x) && (pixel_x < bird_x + size) && // sees if the current pixel being drawn is greater than bird's initial x, but smaller than bird's initial + its size x
@@ -288,7 +288,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
       for (i = 0; i < number_cylinders; i  = i + 1) begin
         if (pipe_x[i] <= 10'd15) begin
           pipe_x[i] <= 10'd700;
-          gap_y[i] <= 10'd180 + (i * 10'd40);
+          gap_y[i] <= 10'd180 + (i[9:0] * 10'd40);
 
 
           if (go_up) begin
