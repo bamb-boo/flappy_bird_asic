@@ -1,11 +1,11 @@
 VERSION 5.7 ;
 BUSBITCHARS "[]" ;
 DIVIDERCHAR "/" ;
-MACRO barath_art
+MACRO art
   CLASS BLOCK ;
   ORIGIN 0 0 ;
-  FOREIGN barath_art 0 0 ;
+  FOREIGN art 0 0 ;
   SIZE 90.00 BY 47.69 ;
   SYMMETRY X Y ;
-END barath_art
+END art
 END LIBRARY
