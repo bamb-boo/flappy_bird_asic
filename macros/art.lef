@@ -5,11 +5,11 @@ MACRO art
   CLASS BLOCK ;
   ORIGIN 0 0 ;
   FOREIGN art 0 0 ;
-  SIZE 60.20 BY 32.60 ;
+  SIZE 58.00 BY 31.68 ;
   SYMMETRY X Y ;
   OBS
     LAYER Metal4 ;
-      RECT 0.00 0.00 60.20 32.60 ;
+      RECT 0.00 0.00 58.00 31.68 ;
   END
 END art
 END LIBRARY
