@@ -8,7 +8,7 @@ MACRO art
   SIZE 52.12 BY 28.60 ;
   SYMMETRY X Y ;
   OBS
-    LAYER Metal4 ;
+    LAYER Metal3 ;
       RECT 0.00 0.00 52.12 28.60 ;
   END
 END art
