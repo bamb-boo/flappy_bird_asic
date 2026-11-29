@@ -45,7 +45,10 @@ module tb ();
       .clk    (clk),      // clock
       .rst_n  (rst_n)     // not reset
   );
-   
-module art ();
+
 endmodule
 
+`ifdef GL_TEST
+module art ();
+endmodule
+`endif
