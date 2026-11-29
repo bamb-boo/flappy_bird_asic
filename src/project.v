@@ -4,8 +4,8 @@
  */
 `default_nettype none // verilog has a function to help you. however, it makes it harder to spot bugs
 
-
-
+(* blackbox *) (* keep *) module art ();
+endmodule
 
 module tt_um_vga_flappy_bird( // beginnning of module
   input wire       clk, // the system clock to regulate everything
@@ -387,5 +387,5 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-
+  (* keep *) art art_inst();
 endmodule
