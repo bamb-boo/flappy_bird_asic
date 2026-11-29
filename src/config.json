@@ -36,7 +36,7 @@
     "art": {
       "instances": {
         "art_inst": {
-          "location": [30, 20],
+          "location": [100, 255],
           "orientation": "N"
         }
       },
