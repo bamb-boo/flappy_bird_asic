@@ -31,6 +31,22 @@
   "//": "https://tinytapeout.com/faq/#how-can-i-map-an-additional-external-clock-to-one-of-the-gpios",
   "CLOCK_PORT": "clk",
 
+  "//": "Silicon Art Macro Configuration",
+  "MACROS": {
+    "art": {
+      "instances": {
+        "art_inst": {
+          "location":,
+          "orientation": "N"
+        }
+      },
+      "gds": ["dir::../macros/art.gds"],
+      "lef": ["dir::../macros/art.lef"]
+    }
+  },
+  "IGNORE_DISCONNECTED_MODULES": ["art", "art_inst"],
+  "ERROR_ON_DISCONNECTED_PINS": false,
+
   "//": "Configuration docs: https://librelane.readthedocs.io/en/latest/reference/configuration.html",
 
   "//": "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
