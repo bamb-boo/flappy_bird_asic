@@ -8,14 +8,14 @@
 endmodule
 
 module tt_um_vga_flappy_bird( // beginnning of module
-  input wire       clk, // the system clock to regulate everything
-  input wire       rst_n, // reset button
-  input  wire [7:0] ui_in,    // Dedicated inputs
-  output wire [7:0] uo_out,   // Dedicated outputs
-  input  wire [7:0] uio_in,   // IOs: Input path
-  output wire [7:0] uio_out,  // IOs: Output path
-  output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-  input  wire       ena      // always 1 when the design is powered, so you can ignore it
+ input wire clk, // the system clock to regulate everything
+ input wire rst_n, // reset button
+ input wire [7:0] ui_in, // Dedicated inputs
+ output wire [7:0] uo_out, // Dedicated outputs
+ input wire [7:0] uio_in, // IOs: Input path
+ output wire [7:0] uio_out, // IOs: Output path
+ output wire [7:0] uio_oe, // IOs: Enable path (active high: 0=input, 1=output)
+ input wire ena // always 1 when the design is powered, so you can ignore it
 
 
 
@@ -25,199 +25,207 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  wire [9:0] pixel_x; // a set of 10 wires to tell the monitor which column it is in (2^9 - 1 = 511. a vga screen has 800 columns, so we need 2^10 to represent this)
-  wire [9:0] pixel_y; // has 480 + 45 rows = 525, hence 2^10 is necessary here too
+ wire [9:0] pixel_x; // a set of 10 wires to tell the monitor which column it is in (2^9 - 1 = 511. a vga screen has 800 columns, so we need 2^10 to represent this)
+ wire [9:0] pixel_y; // has 480 + 45 rows = 525, hence 2^10 is necessary here too
 
 
-  wire [0:0] hsync; // horizontal sync- to tell the monitor that the current row of pixels has finished, and need to go to the next row
-  wire [0:0] vsync; // vertical sync- to tell the monitor that the bottom-right of the monitor has been reached, and we need to draw again (at 60Hz, in my code)
-  wire [0:0] video_active; // to tell the monitor when hsync is telling you to go to the next line to stop drawing
+ wire [0:0] hsync; // horizontal sync- to tell the monitor that the current row of pixels has finished, and need to go to the next row
+ wire [0:0] vsync; // vertical sync- to tell the monitor that the bottom-right of the monitor has been reached, and we need to draw again (at 60Hz, in my code)
+ wire [0:0] video_active; // to tell the monitor when hsync is telling you to go to the next line to stop drawing
 
 
-  wire [1:0] R; // 2 wires to represent red, green, blue
-  wire [1:0] G;
-  wire [1:0] B;
+ wire [1:0] R; // 2 wires to represent red, green, blue
+ wire [1:0] G;
+ wire [1:0] B;
 
 
-  wire [0:0] draw_grass; // to declare all wires being used
-  wire [0:0] draw_bird;
-  wire [0:0] draw_cylinder;
-  wire [0:0] tick = (pixel_x == 10'd0) && (pixel_y == 10'd480); // a wire called tick to see when (0, 480) is hit to signal 1 cycle since the system clock is too fast
+ wire [0:0] draw_grass; // to declare all wires being used
+ wire [0:0] draw_bird;
+ wire [0:0] draw_cylinder;
+ wire [0:0] tick = (pixel_x == 10'd0) && (pixel_y == 10'd480); // a wire called tick to see when (0, 480) is hit to signal 1 cycle since the system clock is too fast
 
 
-  reg [0:0] over = 1'b0;
-  reg [6:0] dead = 7'b0;
+ reg [0:0] over = 1'b0;
+ reg [6:0] dead = 7'b0;
 
 
-  wire [0:0] hit = draw_bird && (draw_cylinder || draw_grass); // to detect collisions
-  wire [0:0] auto = (dead == 7'd90); // to auto-reset
+ wire [0:0] hit = draw_bird && (draw_cylinder || draw_grass); // to detect collisions
+ wire [0:0] auto = (dead == 7'd90); // to auto-reset
 
 
-  always @(posedge clk) begin // the section afte the game is over
-    if (!rst_n || auto) begin
-      over <= 1'b0;
-      dead <= 7'd0;
-    end else begin
-      if (video_active && hit) begin // when the monitor is drawing pixels (video_active is 0) and when draw_bird has interacted with draw_cylinder or draw_grass
-      over <= 1'b1;
-      end
-      if (over &&  tick) begin
-        dead <= dead + 7'd1;
-      end
-    end
-  end
-  
-  reg [0:0] prev = 1'b0; // to store the value of the previous ui_in[0] state as a flip-flop
-  reg [9:0] bird_x = 10'd160; //initial position (x-value) of bird when starting out
-  reg [9:0] bird_y = 10'd240; // initial position (y value) of the bird when starting out
-  localparam [9:0] size = 10'd40; // hard-codes a number called 40 called size etched into the silicon
+ always @(posedge clk) begin // the section afte the game is over
+ if (!rst_n || auto) begin
+ over <= 1'b0;
+ dead <= 7'd0;
+ end else begin
+ if (video_active && hit) begin // when the monitor is drawing pixels (video_active is 0) and when draw_bird has interacted with draw_cylinder or draw_grass
+ over <= 1'b1;
+ end
+ if (over && tick) begin
+ dead <= dead + 7'd1;
+ end
+ end
+ end
+ 
+ reg [0:0] prev = 1'b0; // to store the value of the previous ui_in[0] state as a flip-flop
+ reg [9:0] bird_x = 10'd160; //initial position (x-value) of bird when starting out
+ reg [9:0] bird_y = 10'd240; // initial position (y value) of the bird when starting out
+ localparam [9:0] size = 10'd40; // hard-codes a number called 40 called size etched into the silicon
 
 
-  wire [9:0] relative_x = pixel_x - bird_x; // assigns the value pixel_x - bird_x to relative_x (how far we are to draw bird's features like eyes and nose)
-  wire [9:0] relative_y = pixel_y - bird_y; // to draw the bird's features no matter where the bird is
+ wire [9:0] relative_x = pixel_x - bird_x; // assigns the value pixel_x - bird_x to relative_x (how far we are to draw bird's features like eyes and nose)
+ wire [9:0] relative_y = pixel_y - bird_y; // to draw the bird's features no matter where the bird is
 
 
-  wire [0:0] in_bird_box = (pixel_x >= bird_x) && (pixel_x < bird_x + size) && // sees if the current pixel being drawn is greater than bird's initial x, but smaller than bird's initial + its size x
-                           (pixel_y >= bird_y) && (pixel_y < bird_y + size); // likewise as above, but for y values
-                           /* creates a boolean flag which is true only when a pixel of the bird is being drawn */  
-  
-  wire [0:0] bird_body = in_bird_box && (relative_x >= 10 && relative_x <= 32) && (relative_y >= 10 && relative_y <= 30);
-  wire [0:0] bird_beak = in_bird_box && (relative_x >= 32 && relative_x < size) && (relative_y >= 18 && relative_y <= 24);
-  wire [0:0] bird_eye = in_bird_box && (relative_x >= 10'd24 && relative_x <= 10'd27) && (relative_y >= 10'd14 && relative_y <= 10'd17);
+ wire [0:0] in_bird_box = (pixel_x >= bird_x) && (pixel_x < bird_x + size) && // sees if the current pixel being drawn is greater than bird's initial x, but smaller than bird's initial + its size x
+ (pixel_y >= bird_y) && (pixel_y < bird_y + size); // likewise as above, but for y values
+ /* creates a boolean flag which is true only when a pixel of the bird is being drawn */ 
+ 
+ wire [0:0] bird_body = in_bird_box && (relative_x >= 10 && relative_x <= 32) && (relative_y >= 10 && relative_y <= 30);
+ wire [0:0] bird_beak = in_bird_box && (relative_x >= 32 && relative_x < size) && (relative_y >= 18 && relative_y <= 24);
+ wire [0:0] bird_eye = in_bird_box && (relative_x >= 10'd24 && relative_x <= 10'd27) && (relative_y >= 10'd14 && relative_y <= 10'd17);
 
 
-  
-  assign draw_bird = bird_body || bird_beak; // or gate to signal when bird's body/beak is being drawn
+ 
+ assign draw_bird = bird_body || bird_beak; // or gate to signal when bird's body/beak is being drawn
 
 
-  always @(posedge clk) begin
-    if (!rst_n || auto) begin // when boots up/reset button is pressed, rst is 0. so we need not 0 = not rst_n
-      bird_x <= 10'd160;
-      bird_y <= 10'd240;
-      prev <= 1'b0;
-    end else if (tick && !over) begin // the normal system clock would be too fast. hence, we havego to the next tick when one frame has finished being drawn
-      prev <= ui_in[0];  
-      if (ui_in[0] && !prev) begin // jump up when button is pressed
-        if (bird_y > 10'd50) begin
-          bird_y <= bird_y - 10'd25;
-        end
-      end else begin // fall if button isn't pressed (both can't happen at the same time)
-        bird_x <= bird_x + 10'd0; // no lateral movement
-        if (bird_y < 10'd390) begin
-          bird_y <= bird_y + 10'd1; // gravity
+ always @(posedge clk) begin
+ if (!rst_n || auto) begin // when boots up/reset button is pressed, rst is 0. so we need not 0 = not rst_n
+ bird_x <= 10'd160;
+ bird_y <= 10'd240;
+ prev <= 1'b0;
+ end else if (tick && !over) begin // the normal system clock would be too fast. hence, we havego to the next tick when one frame has finished being drawn
+ prev <= ui_in[0]; 
+ if (ui_in[0] != prev) begin // jump up when button is pressed
+ if (bird_y > 10'd50) begin
+ bird_y <= bird_y - 10'd25;
+ end
+ end else begin // fall if button isn't pressed (both can't happen at the same time)
+ bird_x <= bird_x + 10'd0; // no lateral movement
+ if (bird_y < 10'd390) begin
+ bird_y <= bird_y + 10'd1; // gravity
 
 
-        end
-      end
-    end
-  end
+ end
+ end
+ end
+ end
 
 
 
 
-  localparam number_cylinders = 3;
-  localparam [9:0] width = 10'd640;
-  localparam [9:0] center_distance = 10'd100;
+ localparam number_cylinders = 3;
+ localparam [9:0] width = 10'd640;
+ localparam [9:0] center_distance = 10'd100;
 
 
-  reg [9:0] pipe_x [0:number_cylinders - 1];
-  reg [9:0] gap_y [0:number_cylinders - 1];
-  reg [13:0] moved = 14'd0; // to keep track of how much the pipes have moved
+ reg [9:0] pipe_x [0:number_cylinders - 1];
+ reg [9:0] gap_y [0:number_cylinders - 1];
+ reg [13:0] moved = 14'd0; // to keep track of how much the pipes have moved
 
-  always @(posedge clk) begin // to see how much of the screen has moved to control the easter egg's pipes, stops once 9500px is reached
-    if (!rst_n || auto) begin
-      moved <= 14'd0;
-    end else if (tick && !over && moved < 14'd9500) begin
-      moved <= moved + 14'd2;
-    end
-  end
-  
-  wire [13:0] name = {4'd0, pixel_x} + moved; // to see how much we've moved. the 4'd0 part is to have concatenation between pixel_x, a 10 bit wire, and moved & name, both of which are 14 bit wires
-  reg [0:0] in_pipe = 1'b0;
-  reg [8:0] morse_y;
-  wire [0:0] morse_done = (moved > 14'd8410);
+ always @(posedge clk) begin // to see how much of the screen has moved to control the easter egg's pipes, stops once 9500px is reached
+ if (!rst_n || auto) begin
+ moved <= 14'd0;
+ end else if (tick && !over && moved < 14'd9500) begin
+ moved <= moved + 14'd2;
+ end
+ end
+ 
+ wire [13:0] name = {4'd0, pixel_x} + moved; // to see how much we've moved. the 4'd0 part is to have concatenation between pixel_x, a 10 bit wire, and moved & name, both of which are 14 bit wires
+ reg [0:0] in_pipe = 1'b0;
+ reg [8:0] morse_y;
+ wire [0:0] morse_done = (moved > 14'd8410);
 
-  always @(*) begin // to draw the pipes as needed
-    in_pipe = 1'b0;
-    morse_y = 9'd200;
+ always @(*) begin // to draw the pipes as needed
+ in_pipe = 1'b0;
+ morse_y = 9'd200;
 
-    if (name >= 14'd640 && name < 14'd690) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd200;
-    end else if (name >= 14'd690 && name < 14'd740) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd200;
-    end else if (name >= 14'd1000 && name < 14'd1050) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd170;
-    end else if (name >= 14'd1260 && name < 14'd1310) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd180;
-    end else if (name >= 14'd1520 && name < 14'd1570) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd190;
+ if (name >= 14'd640 && name < 14'd690) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd200;
+ end else if (name >= 14'd690 && name < 14'd740) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd200;
+ end else if (name >= 14'd1000 && name < 14'd1050) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd170;
+ end else if (name >= 14'd1260 && name < 14'd1310) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd180;
+ end else if (name >= 14'd1520 && name < 14'd1570) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd190;
 
-    end else if (name >= 14'd2220 && name < 14'd2270) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd170;
-    end else if (name >= 14'd2530 && name < 14'd2580) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd190;
-    end else if (name >= 14'd2580 && name < 14'd2630) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd190;
+ end else if (name >= 14'd2220 && name < 14'd2270) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd170;
+ end else if (name >= 14'd2530 && name < 14'd2580) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd190;
+ end else if (name >= 14'd2580 && name < 14'd2630) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd190;
 
-    end else if (name >= 14'd3280 && name < 14'd3330) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd200;
-    end else if (name >= 14'd3590 && name < 14'd3640) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd210;
-    end else if (name >= 14'd3640 && name < 14'd3690) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd210;
-    end else if (name >= 14'd3950 && name < 14'd4000) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd230;
+ end else if (name >= 14'd3280 && name < 14'd3330) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd200;
+ end else if (name >= 14'd3590 && name < 14'd3640) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd210;
+ end else if (name >= 14'd3640 && name < 14'd3690) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd210;
+ end else if (name >= 14'd3950 && name < 14'd4000) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd230;
 
-    end else if (name >= 14'd4650 && name < 14'd4700) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd230;
-    end else if (name >= 14'd4960 && name < 14'd5010) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd220;
-    end else if (name >= 14'd5010 && name < 14'd5060) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd220;
+ end else if (name >= 14'd4650 && name < 14'd4700) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd230;
+ end else if (name >= 14'd4960 && name < 14'd5010) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd220;
+ end else if (name >= 14'd5010 && name < 14'd5060) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd220;
 
-    end else if (name >= 14'd5710 && name < 14'd5760) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd210;
-    end else if (name >= 14'd5760 && name < 14'd5810) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd210;
+ end else if (name >= 14'd5710 && name < 14'd5760) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd210;
+ end else if (name >= 14'd5760 && name < 14'd5810) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd210;
 
-    end else if (name >= 14'd6460 && name < 14'd6510) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd200;
-    end else if (name >= 14'd6720 && name < 14'd6770) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd190;
-    end else if (name >= 14'd6980 && name < 14'd7030) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd200;
-    end else if (name >= 14'd7240 && name < 14'd7290) begin
-      in_pipe = 1'b1;
-      morse_y = 9'd210;
-    end
-  end
+ end else if (name >= 14'd6460 && name < 14'd6510) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd200;
+ end else if (name >= 14'd6720 && name < 14'd6770) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd190;
+ end else if (name >= 14'd6980 && name < 14'd7030) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd200;
+ end else if (name >= 14'd7240 && name < 14'd7290) begin
+ in_pipe = 1'b1;
+ morse_y = 9'd210;
+ end
+ end
 
 
-  reg signed [31:0] i; // to loop in cylinder placements
-  
-  localparam [9:0] pipe_w = 10'd50;
-  localparam [9:0] gap_h  = 10'd120;
-wire [0:0] pipe0 = (pixel_x >= pipe_x[0]) && (pixel_x < pipe_x[0] + pipe_w) &&
+ reg signed [31:0] i; // to loop in cylinder placements
+ 
+ localparam [9:0] pipe_w = 10'd50;
+ localparam [9:0] gap_h = 10'd120;
+
+
+ reg signed [31:0] i; // to loop in cylinder placements
+ 
+ localparam [9:0] pipe_w = 10'd50;
+ localparam [9:0] gap_h = 10'd120;
+
+
+ wire [0:0] pipe0 = (pixel_x >= pipe_x[0]) && (pixel_x < pipe_x[0] + pipe_w) &&
  ((pixel_y < gap_y[0]) || (pixel_y >= gap_y[0] + gap_h));
  /* a pixel is a pipe when it's in the left edge/right edge and smaller than beginner of pipe but larger than end of it*/
  
@@ -299,7 +307,7 @@ wire [0:0] pipe0 = (pixel_x >= pipe_x[0]) && (pixel_x < pipe_x[0] + pipe_w) &&
  end
  end
 
- assign draw_grass = (pixel_y >= 10'd420); // vga screen coordinate system being wonky
+ assign draw_grass = (pixel_y > 10'd420); // vga screen coordinate system being wonky
 
 
  reg [7:0] city_x = 8'b0;
