@@ -97,7 +97,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
       prev <= 1'b0;
     end else if (tick && !over) begin // the normal system clock would be too fast. hence, we havego to the next tick when one frame has finished being drawn
       prev <= ui_in[0];  
-      if (ui_in[0] != prev) begin // jump up when button is pressed
+      if (ui_in[0] && !prev) begin // jump up when button is pressed
         if (bird_y > 10'd50) begin
           bird_y <= bird_y - 10'd25;
         end
@@ -115,7 +115,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  localparam number_cylinders = 3;
+  localparam number_cylinders = 2;
   localparam [9:0] width = 10'd640;
   localparam [9:0] center_distance = 10'd100;
 
@@ -262,10 +262,6 @@ module tt_um_vga_flappy_bird( // beginnning of module
       gap_y[1] <= 10'd220;
 
 
-      pipe_x[2] <= 10'd640 +10'd200;
-      gap_y[2] <= 10'd240;
-
-
       last_gap_y <= 10'd240;
 
 
@@ -301,7 +297,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
     end
   end
 
-  assign draw_grass = (pixel_y > 10'd420); // vga screen coordinate system being wonky
+  assign draw_grass = (pixel_y >= 10'd420); // vga screen coordinate system being wonky
 
 
   reg [7:0] city_x = 8'b0;
@@ -383,7 +379,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, pipe_x[2], gap_y[2], width, center_distance};
+  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, width, center_distance};
 
 
 
