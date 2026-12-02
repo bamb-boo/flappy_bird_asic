@@ -115,7 +115,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
 
-  localparam number_cylinders = 2;
+  localparam number_cylinders = 3;
   localparam [9:0] width = 10'd640;
   localparam [9:0] center_distance = 10'd100;
 
@@ -217,171 +217,173 @@ module tt_um_vga_flappy_bird( // beginnning of module
   
   localparam [9:0] pipe_w = 10'd50;
   localparam [9:0] gap_h  = 10'd120;
+wire [0:0] pipe0 = (pixel_x >= pipe_x[0]) && (pixel_x < pipe_x[0] + pipe_w) &&
+ ((pixel_y < gap_y[0]) || (pixel_y >= gap_y[0] + gap_h));
+ /* a pixel is a pipe when it's in the left edge/right edge and smaller than beginner of pipe but larger than end of it*/
+ 
 
 
-  wire [0:0] pipe0 = (pixel_x >= pipe_x[0]) && (pixel_x < pipe_x[0] + pipe_w) &&
-               ((pixel_y < gap_y[0]) || (pixel_y >= gap_y[0] + gap_h));
-               /* a pixel is a pipe when it's in the left edge/right edge and smaller than beginner of pipe but larger than end of it*/
-               
+ wire [0:0] pipe1 = (pixel_x >= pipe_x[1]) && (pixel_x < pipe_x[1] + pipe_w) &&
+ ((pixel_y < gap_y[1]) || (pixel_y >= gap_y[1] + gap_h));
 
 
-  wire [0:0] pipe1 = (pixel_x >= pipe_x[1]) && (pixel_x < pipe_x[1] + pipe_w) &&
-               ((pixel_y < gap_y[1]) || (pixel_y >= gap_y[1] + gap_h));
+ wire [0:0] draw_morse = (in_pipe && ((pixel_y < {1'b0, morse_y}) || (pixel_y >= {1'b0, morse_y} + gap_h)));
+ assign draw_cylinder = morse_done ? (pipe0 || pipe1) : draw_morse; // makes a physical connection between pipe0 and pipe1 to give draw_cylinder
 
 
-  wire [0:0] draw_morse = (in_pipe && ((pixel_y < {1'b0, morse_y}) || (pixel_y >= {1'b0, morse_y} + gap_h)));
-  assign draw_cylinder = morse_done ? (pipe0 || pipe1) : draw_morse; // makes a physical connection between pipe0 and pipe1 to give draw_cylinder
+ reg [7:0] random = 8'b0110_1001; // seed for lfsr
 
 
-  reg [7:0] random = 8'b0110_1001; // seed for lfsr
+ always @(posedge clk) begin // choosing next bit
+ if (!rst_n) begin
+ random <= 8'b0110_1001;
+ end else begin
+ random <= {random[6:0], random[7] ^ random[5] ^ random[4] ^ random[3]};
+ end
+ end
 
 
-  always @(posedge clk) begin // choosing next bit
-    if (!rst_n) begin
-      random <= 8'b0110_1001;
-    end else begin
-      random <= {random[6:0], random[7] ^ random[5] ^ random[4] ^ random[3]};
-    end
-  end
+ wire [9:0] delta = {3'd0, random[6:0]}; // adds 3 bits of 0 to make a 10-bit number like gap_y
+ wire [0:0] go_up = random[7]; // 
 
 
-  wire [9:0] delta = {3'd0, random[6:0]}; // adds 3 bits of 0 to make a 10-bit number like gap_y
-  wire [0:0] go_up = random[7]; // 
+ reg [9:0] last_gap_y = 10'd200;
 
 
-  reg [9:0] last_gap_y = 10'd200;
+ always @(posedge clk) begin // displaying the pipes
+ if (!rst_n || auto || !morse_done) begin
+ pipe_x[0] <= 10'd640;
+ gap_y[0] <= 10'd200;
 
 
-  always @(posedge clk) begin // displaying the pipes
-    if (!rst_n || auto || !morse_done) begin
-      pipe_x[0] <= 10'd640;
-      gap_y[0] <= 10'd200;
+ pipe_x[1] <= 10'd640+10'd250;
+ gap_y[1] <= 10'd220;
 
 
-      pipe_x[1] <=  10'd640+10'd250;
-      gap_y[1] <= 10'd220;
+ pipe_x[2] <= 10'd640 +10'd200;
+ gap_y[2] <= 10'd240;
 
 
-      last_gap_y <= 10'd240;
+ last_gap_y <= 10'd240;
 
 
-    end else if (tick && !over) begin
-      for (i = 0; i < number_cylinders; i  = i + 1) begin
-        if (pipe_x[i] <= 10'd2) begin
-          pipe_x[i] <= 10'd700;
+ end else if (tick && !over) begin
+ for (i = 0; i < number_cylinders; i = i + 1) begin
+ if (pipe_x[i] <= 10'd2) begin
+ pipe_x[i] <= 10'd700;
 
-          
-          if (go_up) begin
-            if (last_gap_y > 10'd50 + delta) begin
-              gap_y[i]   <= last_gap_y - delta;
-              last_gap_y <= last_gap_y - delta;
-            end else begin
-              gap_y[i]   <= 10'd50;
-              last_gap_y <= 10'd50;
-            end
-          end else begin
-            if (last_gap_y + delta < 10'd260) begin
-              gap_y[i]   <= last_gap_y + delta;
-              last_gap_y <= last_gap_y + delta;
-            end else begin
-              gap_y[i]   <= 10'd260;
-              last_gap_y <= 10'd260;
-            end
-          end
-
-
-        end else begin
-          pipe_x[i] <= pipe_x[i] - 10'd2;
-          end
-      end
-    end
-  end
-
-  assign draw_grass = (pixel_y >= 10'd420); // vga screen coordinate system being wonky
+ 
+ if (go_up) begin
+ if (last_gap_y > 10'd50 + delta) begin
+ gap_y[i] <= last_gap_y - delta;
+ last_gap_y <= last_gap_y - delta;
+ end else begin
+ gap_y[i] <= 10'd50;
+ last_gap_y <= 10'd50;
+ end
+ end else begin
+ if (last_gap_y + delta < 10'd260) begin
+ gap_y[i] <= last_gap_y + delta;
+ last_gap_y <= last_gap_y + delta;
+ end else begin
+ gap_y[i] <= 10'd260;
+ last_gap_y <= 10'd260;
+ end
+ end
 
 
-  reg [7:0] city_x = 8'b0;
-  reg [0:0] slow  = 1'b0;
+ end else begin
+ pipe_x[i] <= pipe_x[i] - 10'd2;
+ end
+ end
+ end
+ end
+
+ assign draw_grass = (pixel_y >= 10'd420); // vga screen coordinate system being wonky
 
 
-  always @(posedge clk) begin // background buildings
-    if (!rst_n) begin
-      city_x <= 8'b0;
-      slow <= 1'b0;
-    end else if (tick && !over) begin
-      slow <= ~slow;
-      if (slow) begin
-        city_x <= city_x +8'd1;
-      end
-    end
-  end
+ reg [7:0] city_x = 8'b0;
+ reg [0:0] slow = 1'b0;
 
 
-  wire [7:0] bldg_x = pixel_x[7:0] + city_x;
+ always @(posedge clk) begin // background buildings
+ if (!rst_n) begin
+ city_x <= 8'b0;
+ slow <= 1'b0;
+ end else if (tick && !over) begin
+ slow <= ~slow;
+ if (slow) begin
+ city_x <= city_x +8'd1;
+ end
+ end
+ end
 
 
-  wire [0:0] bldg1 = (bldg_x >= 8'd10  && bldg_x < 8'd55)  && (pixel_y >= 10'd310); 
-  wire [0:0] bldg2 = (bldg_x >= 8'd65  && bldg_x < 8'd115) && (pixel_y >= 10'd350); 
-  wire [0:0] bldg3 = (bldg_x >= 8'd130 && bldg_x < 8'd170) && (pixel_y >= 10'd290); 
-  wire [0:0] bldg4 = (bldg_x >= 8'd185 && bldg_x < 8'd240) && (pixel_y >= 10'd340); 
+ wire [7:0] bldg_x = pixel_x[7:0] + city_x;
 
 
-  wire [0:0] draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
+ wire [0:0] bldg1 = (bldg_x >= 8'd10 && bldg_x < 8'd55) && (pixel_y >= 10'd310); 
+ wire [0:0] bldg2 = (bldg_x >= 8'd65 && bldg_x < 8'd115) && (pixel_y >= 10'd350); 
+ wire [0:0] bldg3 = (bldg_x >= 8'd130 && bldg_x < 8'd170) && (pixel_y >= 10'd290); 
+ wire [0:0] bldg4 = (bldg_x >= 8'd185 && bldg_x < 8'd240) && (pixel_y >= 10'd340); 
 
-  // assigning colors
-  assign R = video_active ? 
-              (bird_eye      ? 2'b00 : 
-                bird_beak     ? 2'b11 : 
-                draw_bird     ? 2'b11 : 
-                draw_grass    ? 2'b11 :
-                draw_cylinder ? 2'b00 :
-                draw_buildings ? 2'b10 : 2'b00) : 2'b00;
+
+ wire [0:0] draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
+
+ // assigning colors
+ assign R = video_active ? 
+ (bird_eye ? 2'b00 : 
+ bird_beak ? 2'b11 : 
+ draw_bird ? 2'b11 : 
+ draw_grass ? 2'b11 :
+ draw_cylinder ? 2'b00 :
+ draw_buildings ? 2'b10 : 2'b00) : 2'b00;
 
 
 
 
-  assign G = video_active ? 
-             (bird_eye      ? 2'b00 : 
-              bird_beak     ? 2'b10 : 
-              draw_bird     ? 2'b11 : 
-              draw_grass    ? 2'b11 :
-              draw_cylinder ? 2'b10 :
-              draw_buildings ? 2'b01 : 2'b00) : 2'b00;
+ assign G = video_active ? 
+ (bird_eye ? 2'b00 : 
+ bird_beak ? 2'b10 : 
+ draw_bird ? 2'b11 : 
+ draw_grass ? 2'b11 :
+ draw_cylinder ? 2'b10 :
+ draw_buildings ? 2'b01 : 2'b00) : 2'b00;
 
 
-  assign B = video_active ? 
-             (bird_eye      ? 2'b00 : 
-              bird_beak     ? 2'b00 : 
-              draw_bird     ? 2'b00 : 
-              draw_grass    ? 2'b11 :
-              draw_cylinder ? 2'b10 :
-              draw_buildings ? 2'b10 : 
-                               2'b11) : 2'b00;
+ assign B = video_active ? 
+ (bird_eye ? 2'b00 : 
+ bird_beak ? 2'b00 : 
+ draw_bird ? 2'b00 : 
+ draw_grass ? 2'b11 :
+ draw_cylinder ? 2'b10 :
+ draw_buildings ? 2'b10 : 
+ 2'b11) : 2'b00;
 
 
-  assign uo_out = {hsync, B[0], G[0], R[0], vsync, B[1], G[1], R[1]};
+ assign uo_out = {hsync, B[0], G[0], R[0], vsync, B[1], G[1], R[1]};
 
 
 
  
-  hvsync_generator hvsync_gen( // instantiates horizontal and vertical generator and connects it's ports to the wires used in my program
-  .clk(clk),
-  .reset(~rst_n),
-  .hsync(hsync),
-  .vsync(vsync),
-  .display_on(video_active),
-  .hpos(pixel_x),
-  .vpos(pixel_y)
-  );
-  assign uio_out = 8'd0; // all io pins are input to prevent short circuits
-  assign uio_oe  = 8'd0;
+ hvsync_generator hvsync_gen( // instantiates horizontal and vertical generator and connects it's ports to the wires used in my program
+ .clk(clk),
+ .reset(~rst_n),
+ .hsync(hsync),
+ .vsync(vsync),
+ .display_on(video_active),
+ .hpos(pixel_x),
+ .vpos(pixel_y)
+ );
+ assign uio_out = 8'd0; // all io pins are input to prevent short circuits
+ assign uio_oe = 8'd0;
 
 
 
 
-  wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, width, center_distance};
+ wire _unused_ok = &{1'b0, ena, ui_in[7:1], uio_in, pipe_x[2], gap_y[2], width, center_distance};
 
 
 
-  (* keep *) art art_inst();
+ (* keep *) art art_inst();
 endmodule
