@@ -301,7 +301,7 @@ module tt_um_vga_flappy_bird( // beginnning of module
     end
   end
 
-  assign draw_grass = (pixel_y > 10'd420); // vga screen coordinate system being wonky
+  assign draw_grass = (pixel_y >= 10'd420); // vga screen coordinate system being wonky
 
 
   reg [7:0] city_x = 8'b0;
@@ -332,9 +332,39 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
   wire [0:0] draw_buildings = bldg1 || bldg2 || bldg3 || bldg4;
 
+
+
+  wire [9:0] go_x = pixel_x - 10'd110;
+  wire [9:0] go_y = pixel_y - 10'd200;
+
+
+  wire in_go_box = over &&
+                    (pixel_x >= 10'd110) && (pixel_x < 10'd530) && (pixel_y >= 10'd200) && (pixel_y < 10'd260);   
+
+
+  wire [5:0] gx = go_x / 10'd12; 
+  wire [2:0] gy = go_y / 10'd12; 
+
+
+  reg [0:0] draw_gameover;
+  always @(*) begin
+    draw_gameover = 1'b0;
+    if (in_go_box) begin
+      case (gy)
+        3'd0: draw_gameover = (gx==0||gx==1||gx==2 || gx==5 || gx==8||gx==10 || gx==12||gx==13||gx==14 || gx==19||gx==20||gx==21 || gx==23||gx==25 || gx==27||gx==28||gx==29 || gx==31||gx==32);
+        3'd1: draw_gameover = (gx==0 || gx==4||gx==6 || gx==8||gx==9||gx==10 || gx==12 || gx==19||gx==21 || gx==23||gx==25 || gx==27 || gx==31||gx==33);
+        3'd2: draw_gameover = (gx==0||gx==2 || gx==4||gx==5||gx==6 || gx==8||gx==10 || gx==12||gx==13 || gx==19||gx==21 || gx==23||gx==25 || gx==27||gx==28 || gx==31||gx==32);
+        3'd3: draw_gameover = (gx==0||gx==2 || gx==4||gx==6 || gx==8||gx==10 || gx==12 || gx==19||gx==21 || gx==23||gx==25 || gx==27 || gx==31||gx==33);
+        3'd4: draw_gameover = (gx==0||gx==1||gx==2 || gx==4||gx==6 || gx==8||gx==10 || gx==12||gx==13||gx==14 || gx==19||gx==20||gx==21 || gx==24 || gx==27||gx==28||gx==29 || gx==31||gx==33);
+        default: draw_gameover = 1'b0;
+      endcase
+    end
+  end
+
   // assigning colors
   assign R = video_active ? 
-              (bird_eye      ? 2'b00 : 
+               (draw_gameover ? 2'b11 :
+                bird_eye      ? 2'b00 : 
                 bird_beak     ? 2'b11 : 
                 draw_bird     ? 2'b11 : 
                 draw_grass    ? 2'b11 :
@@ -345,7 +375,8 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
   assign G = video_active ? 
-             (bird_eye      ? 2'b00 : 
+             (draw_gameover ? 2'b00 :
+              bird_eye      ? 2'b00 : 
               bird_beak     ? 2'b10 : 
               draw_bird     ? 2'b11 : 
               draw_grass    ? 2'b11 :
@@ -354,7 +385,8 @@ module tt_um_vga_flappy_bird( // beginnning of module
 
 
   assign B = video_active ? 
-             (bird_eye      ? 2'b00 : 
+             (draw_gameover ? 2'b00 :
+              bird_eye      ? 2'b00 : 
               bird_beak     ? 2'b00 : 
               draw_bird     ? 2'b00 : 
               draw_grass    ? 2'b11 :
